@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { OpeningAnimation } from '@/components/OpeningAnimation';
-import { AskQuestionEngine } from '@/components/AskQuestionEngine';
+import { NotebookLMView } from '@/components/NotebookLMView';
 import { Kuchi } from '@/components/Kuchi';
 import { PDFViewerModal } from '@/components/PDFViewerModal';
 import { JIJI_PERSONALITY, getRandomItem, HumourLevel } from '@/lib/jiji-personality';
@@ -67,9 +67,9 @@ export default function HomePage() {
       <Kuchi chance={0.35} />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 space-y-12 relative z-10">
-        {/* 1. PRIMARY HERO EXPERIENCE: ASK JIJI AI QUESTION ENGINE */}
+        {/* 1. PRIMARY CORE ARCHITECTURE: DYNAMIC SOURCE-GROUNDED AI NOTEBOOK */}
         <section>
-          <AskQuestionEngine />
+          <NotebookLMView />
         </section>
 
         {/* 2. SECONDARY QUICK ACTIONS CARDS */}
@@ -158,7 +158,7 @@ export default function HomePage() {
             <div className="flex items-center justify-between border-b border-stone-800 pb-4">
               <div>
                 <h3 className="text-lg font-bold font-serif text-white">Jiji's Academic Performance</h3>
-                <p className="text-xs font-mono text-stone-400">Tracked across all practice & mock assessments</p>
+                <p className="text-xs font-mono text-stone-400">Tracked across all practice & notebook conversations</p>
               </div>
               <div className="px-3 py-1 bg-teal-500/10 border border-teal-500/30 rounded-xl font-mono text-xs text-teal-300 font-bold">
                 OVERALL: 78%

@@ -16,11 +16,14 @@ export interface SourceDocument {
   id: string;
   notebookId: string;
   filename: string;
-  fileType: 'pdf' | 'docx' | 'txt' | 'md';
+  fileType: 'pdf' | 'docx' | 'txt' | 'md' | 'image';
   pageCount: number;
-  status: 'indexed' | 'processing' | 'error';
+  status: 'Indexed ✓' | 'Uploading...' | 'Processing...' | 'Error';
   uploadedAt: string;
+  size?: number;
   chunksCount: number;
+  dataUrl?: string;
+  rawText?: string;
 }
 
 export interface Notebook {
@@ -40,10 +43,18 @@ export interface ChatCitation {
   excerpt: string;
 }
 
+export interface ChatAttachment {
+  name: string;
+  type: 'image' | 'file';
+  dataUrl?: string;
+  text?: string;
+}
+
 export interface ChatMessage {
   id: string;
   role: 'user' | 'assistant';
   content: string;
+  attachments?: ChatAttachment[];
   citations?: ChatCitation[];
   timestamp: string;
   transformationFmt?: string;
@@ -57,11 +68,11 @@ export interface NotebookConversation {
   messages: ChatMessage[];
 }
 
-// In-Memory Storage for Uploaded Sources & Custom Notebooks
+// In-Memory & LocalStorage Registry
 const CUSTOM_NOTEBOOKS: Record<string, Notebook> = {};
 const CUSTOM_CHUNKS: Record<string, SourceChunk[]> = {};
+const CONVERSATIONS: Record<string, NotebookConversation> = {};
 
-// Initialize Default "Political Sociology" Notebook
 const DEFAULT_NOTEBOOK_ID = 'notebook-pol-soc';
 const DEFAULT_SOURCE_ID = 'src-textbook-pdf';
 
@@ -81,7 +92,7 @@ function initDefaultNotebook(): Notebook {
         filename: 'Political Sociology of India.pdf',
         fileType: 'pdf',
         pageCount: 451,
-        status: 'indexed',
+        status: 'Indexed ✓',
         uploadedAt: '2026-08-25',
         chunksCount
       }
@@ -90,11 +101,9 @@ function initDefaultNotebook(): Notebook {
   };
 }
 
-// Memory cache initializer
+// Initialize Default State
 if (!CUSTOM_NOTEBOOKS[DEFAULT_NOTEBOOK_ID]) {
   CUSTOM_NOTEBOOKS[DEFAULT_NOTEBOOK_ID] = initDefaultNotebook();
-  
-  // Attach default textbook chunks
   const db = defaultDbData as any;
   const defaultChunks: SourceChunk[] = (db.chunks || []).map((c: any) => ({
     chunk_id: c.chunk_id || `chk-${Math.random()}`,
@@ -128,19 +137,27 @@ export function createNotebook(title: string, description: string = ''): Noteboo
     activeSourceIds: []
   };
   CUSTOM_NOTEBOOKS[id] = newNb;
+  saveToLocalStorage();
   return newNb;
+}
+
+export function deleteNotebook(id: string) {
+  if (id === DEFAULT_NOTEBOOK_ID) return;
+  delete CUSTOM_NOTEBOOKS[id];
+  saveToLocalStorage();
 }
 
 export function addCustomSource(
   notebookId: string,
   filename: string,
   content: string,
-  fileType: 'pdf' | 'docx' | 'txt' | 'md' = 'txt'
+  fileType: 'pdf' | 'docx' | 'txt' | 'md' | 'image' = 'txt',
+  dataUrl?: string,
+  size?: number
 ): SourceDocument {
   const nb = CUSTOM_NOTEBOOKS[notebookId];
   const sourceId = `src-${Date.now()}`;
 
-  // Break content into page-like chunks (~500 words each)
   const paragraphs = content.split('\n\n').filter(p => p.trim().length > 0);
   const chunks: SourceChunk[] = [];
   
@@ -155,7 +172,7 @@ export function addCustomSource(
         source_id: sourceId,
         filename,
         page_number: pageNum,
-        section: `Section ${pageNum}`,
+        section: `Page ${pageNum}`,
         text: currentChunkText.trim()
       });
       pageNum++;
@@ -169,9 +186,12 @@ export function addCustomSource(
     filename,
     fileType,
     pageCount: Math.max(1, pageNum - 1),
-    status: 'indexed',
+    status: 'Indexed ✓',
     uploadedAt: new Date().toISOString().split('T')[0],
-    chunksCount: chunks.length
+    size,
+    chunksCount: chunks.length,
+    dataUrl,
+    rawText: content
   };
 
   CUSTOM_CHUNKS[sourceId] = chunks;
@@ -181,6 +201,7 @@ export function addCustomSource(
     nb.activeSourceIds.push(sourceId);
   }
 
+  saveToLocalStorage();
   return sourceDoc;
 }
 
@@ -226,4 +247,29 @@ export function searchNotebookSources(
 
   const filtered = scored.filter(c => (c.score || 0) > 0);
   return filtered.length > 0 ? filtered.slice(0, topK) : allChunks.slice(0, topK);
+}
+
+// Conversation Management Functions
+export function getNotebookConversations(notebookId: string): NotebookConversation[] {
+  return Object.values(CONVERSATIONS).filter(c => c.notebookId === notebookId);
+}
+
+export function saveConversation(conv: NotebookConversation) {
+  CONVERSATIONS[conv.id] = conv;
+  saveToLocalStorage();
+}
+
+export function deleteConversation(id: string) {
+  delete CONVERSATIONS[id];
+  saveToLocalStorage();
+}
+
+function saveToLocalStorage() {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem('jiji_notebooks', JSON.stringify(CUSTOM_NOTEBOOKS));
+    localStorage.setItem('jiji_conversations', JSON.stringify(CONVERSATIONS));
+  } catch (e) {
+    console.warn("LocalStorage save error", e);
+  }
 }

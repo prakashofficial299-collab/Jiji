@@ -1,0 +1,21 @@
+{
+  "name": "JUSTCHILLJIJI — Political Sociology AI",
+  "short_name": "JUSTCHILLJIJI",
+  "description": "Jiji's personal AI study, mock interview, and exam preparation platform for Political Sociology of India.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#0d9488",
+  "icons": [
+    {
+      "src": "/rimmu-face.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/rimmu-face.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -19,25 +19,22 @@ import {
 } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { OpeningAnimation } from '@/components/OpeningAnimation';
-import { RimmuCharacter } from '@/components/RimmuCharacter';
+import { AskQuestionEngine } from '@/components/AskQuestionEngine';
 import { Kuchi } from '@/components/Kuchi';
 import { PDFViewerModal } from '@/components/PDFViewerModal';
 import { JIJI_PERSONALITY, getRandomItem, HumourLevel } from '@/lib/jiji-personality';
 
 export default function HomePage() {
   const [showAnimation, setShowAnimation] = useState<boolean>(false);
-  const [greeting, setGreeting] = useState<string>('');
   const [humourLevel, setHumourLevel] = useState<HumourLevel>('Jiji Mode');
   const [pdfModalOpen, setPdfModalOpen] = useState(false);
   const [pdfPage, setPdfPage] = useState(17);
 
   useEffect(() => {
-    // Check if user has seen opening animation in this session
     const hasSeen = sessionStorage.getItem('jiji_has_seen_intro');
     if (!hasSeen) {
       setShowAnimation(true);
     }
-    setGreeting(getRandomItem(JIJI_PERSONALITY.greetings));
   }, []);
 
   const handleAnimationComplete = () => {
@@ -52,11 +49,11 @@ export default function HomePage() {
         <OpeningAnimation onComplete={handleAnimationComplete} />
       )}
 
-      {/* Background Grid Pattern & Grain */}
+      {/* Background Grid Pattern */}
       <div className="fixed inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none" />
       <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(13,148,136,0.12),transparent_60%)] pointer-events-none" />
 
-      {/* Main Header */}
+      {/* Header */}
       <Header 
         humourLevel={humourLevel}
         onHumourChange={setHumourLevel}
@@ -70,62 +67,22 @@ export default function HomePage() {
       <Kuchi chance={0.35} />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 space-y-12 relative z-10">
-        {/* Hero Banner with Rimmu Mascot */}
-        <section className="relative bg-gradient-to-r from-stone-900 via-stone-900/90 to-slate-950 border border-stone-800 rounded-3xl p-6 sm:p-10 shadow-2xl overflow-hidden">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
-          
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-8 space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 bg-amber-500/10 border border-amber-500/30 rounded-full text-amber-300 font-mono text-xs">
-                <Flame className="w-3.5 h-3.5 fill-amber-400 text-amber-400 animate-pulse" />
-                <span>451 PAGES GROUNDED · 12 UNITS INDEXED</span>
-              </div>
-
-              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold font-serif tracking-tight text-white leading-tight">
-                {greeting}
-              </h1>
-
-              <p className="text-stone-300 text-sm sm:text-base max-w-2xl leading-relaxed font-sans">
-                Your private Political Sociology of India AI study, mock interview, and exam preparation platform. Fully grounded in your 451-page textbook.
-              </p>
-
-              <div className="pt-2 flex flex-wrap items-center gap-3 font-mono text-xs text-stone-400">
-                <span className="flex items-center gap-1.5 bg-stone-950/60 px-3 py-1.5 rounded-xl border border-stone-800">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                  Zero-Hallucination RAG
-                </span>
-                <span className="flex items-center gap-1.5 bg-stone-950/60 px-3 py-1.5 rounded-xl border border-stone-800">
-                  <BookOpen className="w-4 h-4 text-teal-400" />
-                  Exact Page Citations
-                </span>
-                <span className="flex items-center gap-1.5 bg-stone-950/60 px-3 py-1.5 rounded-xl border border-stone-800">
-                  <ShieldCheck className="w-4 h-4 text-amber-400" />
-                  Jiji Personality Active
-                </span>
-              </div>
-            </div>
-
-            {/* Rimmu Mascot Widget */}
-            <div className="lg:col-span-4 flex flex-col items-center justify-center p-4 bg-stone-950/50 border border-stone-800/80 rounded-2xl relative">
-              <RimmuCharacter size="lg" state="idle" />
-              <p className="text-[11px] font-mono text-stone-400 mt-3 text-center">
-                Click Rimmu to view her <span className="text-amber-400 font-bold">Guide Pass</span>
-              </p>
-            </div>
-          </div>
+        {/* 1. PRIMARY HERO EXPERIENCE: ASK JIJI AI QUESTION ENGINE */}
+        <section>
+          <AskQuestionEngine />
         </section>
 
-        {/* 4 PRIMARY ACTION CARDS */}
-        <section className="space-y-4">
+        {/* 2. SECONDARY QUICK ACTIONS CARDS */}
+        <section className="space-y-4 pt-4 border-t border-stone-800/80">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-bold font-serif text-white tracking-tight flex items-center gap-2">
               <Target className="w-5 h-5 text-teal-400" />
-              <span>What are we doing today, Jiji?</span>
+              <span>More Preparation Tools for Jiji</span>
             </h2>
-            <span className="font-mono text-xs text-stone-400">One-click actions</span>
+            <span className="font-mono text-xs text-stone-400">Exams, Practice, & Weak Areas</span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {/* Card 1: Start Mock Test */}
             <Link
               href="/exam"
@@ -136,10 +93,10 @@ export default function HomePage() {
                   <Play className="w-6 h-6 fill-amber-400" />
                 </div>
                 <h3 className="text-lg font-bold font-serif text-white group-hover:text-amber-300 transition-colors">
-                  Start Mock Test
+                  Full 20-Question Mock Test
                 </h3>
                 <p className="text-xs text-stone-400 leading-relaxed font-sans">
-                  Full 20-question exam simulation (10 MCQs, 6 Short Answers 200-250w, 4 Long Answers 400-450w) with live timer & AI grading.
+                  Timed simulation: 10 MCQs, 6 Short (250w), 4 Long (450w) with auto-save & detailed AI rubric evaluation.
                 </p>
               </div>
               <div className="pt-4 flex items-center justify-between font-mono text-xs text-amber-400 font-bold">
@@ -148,29 +105,7 @@ export default function HomePage() {
               </div>
             </Link>
 
-            {/* Card 2: Study with AI */}
-            <Link
-              href="/study"
-              className="group relative bg-stone-900 border-2 border-teal-500/40 hover:border-teal-400 rounded-3xl p-6 shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between"
-            >
-              <div className="space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-teal-500/20 text-teal-400 border border-teal-500/30 flex items-center justify-center font-bold text-xl group-hover:scale-110 transition-transform">
-                  <Sparkles className="w-6 h-6" />
-                </div>
-                <h3 className="text-lg font-bold font-serif text-white group-hover:text-teal-300 transition-colors">
-                  Study with AI
-                </h3>
-                <p className="text-xs text-stone-400 leading-relaxed font-sans">
-                  Ask anything about Political Sociology. Instant grounded answers, side-by-side textbook viewer, and one-click prompts.
-                </p>
-              </div>
-              <div className="pt-4 flex items-center justify-between font-mono text-xs text-teal-400 font-bold">
-                <span>OPEN AI TUTOR</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </div>
-            </Link>
-
-            {/* Card 3: Practice Questions */}
+            {/* Card 2: Practice Questions */}
             <Link
               href="/practice"
               className="group relative bg-stone-900 border-2 border-stone-800 hover:border-stone-700 rounded-3xl p-6 shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between"
@@ -180,10 +115,10 @@ export default function HomePage() {
                   <HelpCircle className="w-6 h-6" />
                 </div>
                 <h3 className="text-lg font-bold font-serif text-white group-hover:text-stone-200 transition-colors">
-                  Practice Questions
+                  Targeted Practice
                 </h3>
                 <p className="text-xs text-stone-400 leading-relaxed font-sans">
-                  Targeted practice by unit, difficulty, or format (MCQs, 250-word, 450-word). Instant evaluation.
+                  Filter questions by syllabus unit, difficulty, or format. Instant evaluation and feedback.
                 </p>
               </div>
               <div className="pt-4 flex items-center justify-between font-mono text-xs text-stone-300 font-bold">
@@ -192,7 +127,7 @@ export default function HomePage() {
               </div>
             </Link>
 
-            {/* Card 4: Review Weak Areas */}
+            {/* Card 3: Review Weak Areas */}
             <Link
               href="/practice?mode=weakness"
               className="group relative bg-stone-900 border-2 border-rose-500/40 hover:border-rose-400 rounded-3xl p-6 shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between"
@@ -216,7 +151,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* PROGRESS STATS & TOPICS BREAKDOWN */}
+        {/* 3. PERFORMANCE METRICS & TOPIC BREAKDOWN */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Progress Overview Card */}
           <div className="lg:col-span-7 bg-stone-900 border border-stone-800 rounded-3xl p-6 sm:p-8 space-y-6">

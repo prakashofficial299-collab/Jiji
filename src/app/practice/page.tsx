@@ -19,6 +19,7 @@ import { RimmuCharacter, RimmuState } from '@/components/RimmuCharacter';
 import { PDFViewerModal } from '@/components/PDFViewerModal';
 import { filterQuestions, Question, evaluateUserAnswer, AnswerEvaluation } from '@/lib/question-bank';
 import { JIJI_PERSONALITY, getRandomItem } from '@/lib/jiji-personality';
+import { playCorrectSound, playWrongSound } from '@/lib/sound-effects';
 
 function PracticeContent() {
   const searchParams = useSearchParams();
@@ -75,9 +76,11 @@ function PracticeContent() {
     const isCorrect = selectedMcqOpt === currentQ.correct_answer;
 
     if (isCorrect) {
+      playCorrectSound();
       setRimmuState('celebrating');
       setRimmuMsg(getRandomItem(JIJI_PERSONALITY.correctMcq));
     } else {
+      playWrongSound();
       setRimmuState('facepalm');
       setRimmuMsg(getRandomItem(JIJI_PERSONALITY.wrongMcq));
     }
@@ -99,9 +102,11 @@ function PracticeContent() {
         const ev = await res.json();
         setEssayEvaluation(ev);
         if (ev.score >= (currentQ.type === 'Short Answer' ? 7 : 11)) {
+          playCorrectSound();
           setRimmuState('celebrating');
           setRimmuMsg("Jiji cooked!");
         } else {
+          playWrongSound();
           setRimmuState('pointing');
           setRimmuMsg("Check the missing points, Jiji.");
         }

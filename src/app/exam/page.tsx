@@ -20,6 +20,7 @@ import { Header } from '@/components/Header';
 import { RimmuCharacter } from '@/components/RimmuCharacter';
 import { filterQuestions, Question, evaluateUserAnswer, AnswerEvaluation } from '@/lib/question-bank';
 import { JIJI_PERSONALITY, getRandomItem } from '@/lib/jiji-personality';
+import { playCorrectSound, playWrongSound } from '@/lib/sound-effects';
 import confetti from 'canvas-confetti';
 
 export default function ExamPage() {
@@ -164,8 +165,11 @@ export default function ExamPage() {
     setTotalScore(Math.round(scoreAcc));
     setExamFinished(true);
 
-    if (scoreAcc >= 100) {
+    if (scoreAcc >= 90) {
+      playCorrectSound();
       confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+    } else {
+      playWrongSound();
     }
   };
 

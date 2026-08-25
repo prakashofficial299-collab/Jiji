@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
+import { SoundEffectsManager } from '@/components/SoundEffectsManager';
 
 export const metadata: Metadata = {
   title: 'JUSTCHILLJIJI 🧿 — Political Sociology AI Study & Exam Platform',
@@ -19,6 +20,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body className="bg-stone-950 text-stone-100 min-h-screen selection:bg-teal-500 selection:text-stone-950 font-sans">
+        <SoundEffectsManager />
         {children}
       </body>
     </html>

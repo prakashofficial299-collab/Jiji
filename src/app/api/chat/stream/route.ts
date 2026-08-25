@@ -7,6 +7,13 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { prompt, history = [], sourcesContext = "", attachments = [], transformationFmt } = body;
 
+    console.log('[API/CHAT/STREAM REQUEST]', {
+      userMessage: prompt,
+      attachmentsCount: Array.isArray(attachments) ? attachments.length : 0,
+      transformationFmt: transformationFmt || 'normal',
+      sourcesProvided: !!sourcesContext
+    });
+
     const apiKey = process.env.OPENAI_API_KEY;
     const model = process.env.OPENAI_MODEL || 'gpt-4o';
 
@@ -17,45 +24,42 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Build transformation instructions
-    let instruction = "Answer naturally, clearly, and thoroughly as Rimmu, a brilliant personal AI tutor.";
+    let formatInstruction = "Answer naturally and directly as Rimmu, Jiji's friendly personal AI assistant.";
     if (transformationFmt === '2marks') {
-      instruction = "Transform this into a precise 2-mark exam answer (~50 words) with 1 paragraph definition and key scholars.";
+      formatInstruction = "Transform this topic into a concise 2-mark exam answer (~50 words) with key definitions.";
     } else if (transformationFmt === '4marks') {
-      instruction = "Transform this into a structured 4-mark exam answer (~120 words) with definition, 3 key bullet points, and scholars.";
+      formatInstruction = "Transform this topic into a structured 4-mark exam answer (~120 words) with 3 main bullet points.";
     } else if (transformationFmt === '200-250w') {
-      instruction = "Transform this into a short essay of 200–250 words with Introduction, Main Explanation, Scholars, and Conclusion.";
+      formatInstruction = "Transform this topic into a short answer essay of 200–250 words.";
     } else if (transformationFmt === '400-450w') {
-      instruction = "Transform this into a comprehensive long essay of 400–450 words with Introduction, Theoretical Analysis, Scholars, Critiques, and Conclusion.";
+      formatInstruction = "Transform this topic into a comprehensive long essay of 400–450 words.";
     } else if (transformationFmt === 'simplify') {
-      instruction = "Explain this concept in simple, intuitive terms with everyday examples ('Explain like I'm a beginner').";
+      formatInstruction = "Explain this concept in simple terms with everyday examples ('Explain like I'm a beginner').";
     } else if (transformationFmt === 'mcqs') {
-      instruction = "Generate 5 practice MCQs based on this topic with 4 options each, correct answers, and textbook explanations.";
+      formatInstruction = "Generate 5 practice MCQs with 4 options each, correct answers, and explanations.";
     } else if (transformationFmt === 'summary') {
-      instruction = "Summarize the key points, core definitions, and main scholar contributions into bullet points.";
-    } else if (transformationFmt === 'translate') {
-      instruction = "Translate the main response clearly with key technical terms preserved.";
+      formatInstruction = "Summarize the key points into bullet points.";
     }
 
-    const systemPrompt = `You are Rimmu — Jiji's personal AI study assistant, grounded in uploaded notebook materials and general academic knowledge.
+    const systemPrompt = `You are Rimmu, Jiji's personal AI assistant.
 
 INSTRUCTIONS:
-1. ${instruction}
-2. Tone: Friendly, concise, academic when required, reassuring, and direct ("Yep, Jiji — here's the breakdown.").
-3. Formatting: Use Markdown headings, bullet lists, responsive comparison tables, and code blocks where applicable.
-4. Citations: When using facts from provided sources, append citations in exact format: [Filename.pdf · Page X]. Never invent false page numbers.
+1. Answer the user's actual question naturally, directly, and conversationally.
+2. If the user says "hi", "hello", or greets you, greet them warmly (e.g., "Hey Jiji 👋 What are we working on?").
+3. If the user asks a casual question, joke, math problem, or general question, answer directly without forcing academic or textbook formatting.
+4. When uploaded source context is provided below AND the user is specifically asking about their documents or textbook topics, use those sources as the primary basis and include citations in the exact format [Filename.pdf · Page X].
+5. Never invent false page numbers or pretend to have sources that were not provided.
+6. ${formatInstruction}
 
-SOURCES CONTEXT:
-${sourcesContext ? sourcesContext : "No custom notebook files uploaded yet."}`;
+${sourcesContext ? `PROVIDED SOURCE CONTEXT:\n${sourcesContext}` : ''}`;
 
-    // Construct Messages Array with History & Vision Image Support
     const messages: any[] = [{ role: 'system', content: systemPrompt }];
 
-    // Conversation Memory (up to 10 past messages)
+    // Add conversation history
     if (Array.isArray(history)) {
-      const recent = history.slice(-10);
+      const recent = history.slice(-8);
       recent.forEach((m: any) => {
-        if (m.role && m.content) {
+        if (m.role && m.content && typeof m.content === 'string') {
           messages.push({
             role: m.role,
             content: m.content
@@ -92,7 +96,6 @@ ${sourcesContext ? sourcesContext : "No custom notebook files uploaded yet."}`;
       content: userContent.length === 1 && userContent[0].type === 'text' ? userContent[0].text : userContent
     });
 
-    // Call OpenAI Chat Completions with Streaming enabled
     const openAiRes = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -102,7 +105,7 @@ ${sourcesContext ? sourcesContext : "No custom notebook files uploaded yet."}`;
       body: JSON.stringify({
         model,
         messages,
-        temperature: 0.4,
+        temperature: 0.5,
         stream: true
       })
     });
@@ -111,12 +114,11 @@ ${sourcesContext ? sourcesContext : "No custom notebook files uploaded yet."}`;
       const errText = await openAiRes.text();
       console.error('OpenAI Stream Error:', openAiRes.status, errText);
       return new Response(
-        JSON.stringify({ error: `Rimmu couldn't reach OpenAI (${openAiRes.status}). Please try again.` }),
+        JSON.stringify({ error: `Rimmu couldn't reach OpenAI (${openAiRes.status}).` }),
         { status: openAiRes.status, headers: { 'Content-Type': 'application/json' } }
       );
     }
 
-    // Proxy the OpenAI SSE stream to the client
     const stream = new ReadableStream({
       async start(controller) {
         const reader = openAiRes.body?.getReader();
@@ -148,7 +150,7 @@ ${sourcesContext ? sourcesContext : "No custom notebook files uploaded yet."}`;
                     controller.enqueue(new TextEncoder().encode(delta));
                   }
                 } catch (e) {
-                  // Skip invalid JSON chunks
+                  // Skip invalid JSON
                 }
               }
             }

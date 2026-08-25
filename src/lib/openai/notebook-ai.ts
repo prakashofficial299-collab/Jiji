@@ -117,41 +117,10 @@ function buildFallbackNotebookResponse(
   citations: ChatCitation[],
   fmt?: string
 ): NotebookAIResponse {
-  const mainText = chunks[0]?.text || "Political sociology is an interdisciplinary field analyzing power, political institutions, and social structures.";
-  const filename = chunks[0]?.filename || "Political Sociology.pdf";
-  const page = chunks[0]?.page_number || 17;
-
-  let answer = "";
-
-  if (fmt === '2marks') {
-    answer = `**2-Mark Answer (~50 Words)**\n\n${mainText.slice(0, 240)}...\n\n*Key Reference*: ${filename} (p. ${page})`;
-  } else if (fmt === '4marks') {
-    answer = `**4-Mark Answer (~120 Words)**\n\n**Definition**: ${mainText.slice(0, 180)}...\n\n**Core Features**:\n1. **Social Grounding**: Political decisions reflect underlying social dynamics.\n2. **Systemic Allocation**: Authoritative allocation of societal values (David Easton).\n3. **Power Relations**: Institutionalized authority and conflict management.\n\n*Source*: ${filename} (p. ${page})`;
-  } else if (fmt === '200-250w') {
-    answer = `### Short Answer Essay (200–250 Words)\n\n**1. Introduction**\nAccording to ${filename}, political sociology operates at the intersection of sociology and political science, examining how social relationships shape governance.\n\n**2. Key Concepts & Textual Evidence**\n${mainText.slice(0, 450)}\n\n**3. Scholars & Frameworks**\nMajor thinkers such as David Easton, Gabriel Almond, and S.M. Lipset emphasize that political authority is inseparable from social organization.\n\n**4. Conclusion**\nAnalyzing this topic provides vital insights into the social foundations of political stability and change.`;
-  } else if (fmt === '400-450w') {
-    answer = `### Long Answer Essay (400–450 Words)\n\n**1. Introduction**\nThis core topic in political sociology addresses the dynamic relationship between political decision-making and broader social structures as documented in ${filename}.\n\n**2. Detailed Theoretical Analysis**\n${mainText}\n\n${chunks[1]?.text || ''}\n\n**3. Major Approaches & Scholars**\n- **Systems Approach**: Conceptualized by David Easton as the 'authoritative allocation of values'.\n- **Structural Functionalism**: Formulated by Gabriel Almond, categorizing systemic input and output functions.\n- **Behavioural Approach**: Emphasizing empirical analysis of individual political behavior.\n\n**4. Critical Synthesis & Conclusion**\nUnderstanding these mechanisms remains central to modern political analysis.`;
-  } else if (fmt === 'simplify') {
-    answer = `### Simple Explanation\n\nThink of this concept like a feedback loop in a team project:\n1. People express what they need (Demands & Inputs).\n2. The leaders make rules and policies (Outputs).\n3. People react to those rules, which leads to new requests (Feedback).\n\n*As explained in ${filename} (Page ${page}).*`;
-  } else if (fmt === 'mcqs') {
-    answer = `### 5 Practice MCQs\n\n**Q1. Which framework defines politics as the 'authoritative allocation of values'?**\nA. Structural Functionalism\nB. David Easton's Systems Approach\nC. Elite Theory\nD. Pluralist Theory\n*Answer: B (Page ${page})*\n\n**Q2. Who termed political sociology an 'interdisciplinary hybrid'?**\nA. Giovanni Sartori\nB. Karl Marx\nC. Max Weber\nD. Talcott Parsons\n*Answer: A*`;
-  } else {
-    answer = `Easton and key scholars in your sources view this as a core framework connecting social demands to authoritative political decisions.\n\n${mainText.slice(0, 380)}...\n\n*Reference: ${filename} (Page ${page})*`;
-  }
-
   return {
-    answer,
-    citations,
-    keyPoints: [
-      "Grounded in uploaded notebook sources",
-      "Exact page citations preserved",
-      "Interactive post-answer transformations"
-    ],
-    suggestedFollowups: [
-      "Why is this important?",
-      "Give me a 4-mark version",
-      "Expand to 200–250 words",
-      "Generate 5 MCQs on this"
-    ]
+    answer: "Rimmu couldn't reach the OpenAI AI service right now. Please verify your internet connection or check your OpenAI API key settings.",
+    citations: [],
+    keyPoints: [],
+    suggestedFollowups: []
   };
 }

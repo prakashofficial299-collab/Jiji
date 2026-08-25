@@ -202,17 +202,25 @@ export function RimmuChatEngine({
 
     setMessages(prev => [...prev, assistantMsg]);
 
-    // RAG Source Retrieval
-    const retrievedChunks = searchNotebookSources(activeNotebook.id, finalPrompt, activeSourceIds, 4);
-    const sourcesContext = retrievedChunks.map(c => `[Source: ${c.filename}, Page ${c.page_number}]:\n${c.text}`).join('\n\n---\n\n');
+    // RAG Source Retrieval (Conditional: only for source/textbook queries, not casual chat)
+    const isCasual = /^(hi|hello|hey|yo|sup|who are you|what is your name|tell me a joke|joke|how are you|good morning|good evening|what is 2 \+ 2|what is 2\+2|2\+2|2 \* 2|25 \* 4|25x4)$/i.test(finalPrompt.trim());
 
-    const citations: ChatCitation[] = retrievedChunks.map(c => ({
-      sourceId: c.source_id,
-      filename: c.filename,
-      pageNumber: c.page_number,
-      section: c.section,
-      excerpt: c.text.slice(0, 160) + "..."
-    }));
+    let sourcesContext = "";
+    let citations: ChatCitation[] = [];
+
+    if (!isCasual && attachments.length === 0 && activeNotebook) {
+      const retrievedChunks = searchNotebookSources(activeNotebook.id, finalPrompt, activeSourceIds, 4);
+      if (retrievedChunks.length > 0) {
+        sourcesContext = retrievedChunks.map(c => `[Source: ${c.filename}, Page ${c.page_number}]:\n${c.text}`).join('\n\n---\n\n');
+        citations = retrievedChunks.map(c => ({
+          sourceId: c.source_id,
+          filename: c.filename,
+          pageNumber: c.page_number,
+          section: c.section,
+          excerpt: c.text.slice(0, 160) + "..."
+        }));
+      }
+    }
 
     try {
       const res = await fetch('/api/chat/stream', {
